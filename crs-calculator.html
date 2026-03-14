@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Express Entry CRS Calculator</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f7fb;
+padding:40px;
+}
+
+.container{
+max-width:650px;
+margin:auto;
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 10px 20px rgba(0,0,0,0.1);
+}
+
+h1{
+text-align:center;
+color:#1a3c6e;
+}
+
+label{
+display:block;
+margin-top:15px;
+font-weight:bold;
+}
+
+select,button{
+width:100%;
+padding:10px;
+margin-top:5px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+background:#1a73e8;
+color:white;
+font-size:16px;
+margin-top:20px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0f5bd3;
+}
+
+.result{
+margin-top:20px;
+font-size:22px;
+font-weight:bold;
+text-align:center;
+color:#1a3c6e;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Express Entry CRS Calculator</h1>
+
+<label>Marital Status</label>
+<select id="status">
+<option value="single">Single applicant</option>
+<option value="spouse">With accompanying spouse</option>
+</select>
+
+
+<label>Age</label>
+<select id="age">
+<option value="20-29">20-29</option>
+<option value="30">30</option>
+<option value="31">31</option>
+<option value="32">32</option>
+<option value="33">33</option>
+<option value="34">34</option>
+<option value="35">35</option>
+<option value="36">36</option>
+<option value="37">37</option>
+<option value="38">38</option>
+<option value="39">39</option>
+<option value="40">40</option>
+<option value="41">41</option>
+<option value="42">42</option>
+<option value="43">43</option>
+<option value="44">44</option>
+</select>
+
+
+<label>Highest Level of Education</label>
+<select id="education">
+<option value="secondary">Secondary school</option>
+<option value="1year">1-year post-secondary</option>
+<option value="2year">2-year program</option>
+<option value="bachelor">Bachelor / 3+ year program</option>
+<option value="two">Two or more degrees</option>
+<option value="master">Master’s degree</option>
+<option value="phd">PhD</option>
+</select>
+
+
+<label>Language Level (CLB)</label>
+<select id="language">
+<option value="7">CLB 7</option>
+<option value="8">CLB 8</option>
+<option value="9">CLB 9</option>
+<option value="10">CLB 10+</option>
+</select>
+
+
+<label>Canadian Work Experience</label>
+<select id="experience">
+<option value="0">None</option>
+<option value="1">1 year</option>
+<option value="2">2 years</option>
+<option value="3">3 years</option>
+<option value="4">4 years</option>
+<option value="5">5+ years</option>
+</select>
+
+<button onclick="calculateCRS()">Calculate CRS Score</button>
+
+<div class="result" id="result"></div>
+
+</div>
+
+<script>
+
+function calculateCRS(){
+
+let status=document.getElementById("status").value
+let age=document.getElementById("age").value
+let education=document.getElementById("education").value
+let language=document.getElementById("language").value
+let experience=document.getElementById("experience").value
+
+let score=0
+
+// AGE
+
+const agePointsSingle={
+"20-29":110,"30":105,"31":99,"32":94,"33":88,"34":83,"35":77,
+"36":72,"37":66,"38":61,"39":55,"40":50,"41":39,"42":28,"43":17,"44":6
+}
+
+const agePointsSpouse={
+"20-29":100,"30":95,"31":90,"32":85,"33":80,"34":75,"35":70,
+"36":65,"37":60,"38":55,"39":50,"40":45,"41":35,"42":25,"43":15,"44":5
+}
+
+score += status=="single" ? agePointsSingle[age] : agePointsSpouse[age]
+
+
+// EDUCATION
+
+const eduSingle={
+secondary:30,
+"1year":90,
+"2year":98,
+bachelor:120,
+two:128,
+master:135,
+phd:150
+}
+
+const eduSpouse={
+secondary:28,
+"1year":84,
+"2year":91,
+bachelor:112,
+two:119,
+master:126,
+phd:140
+}
+
+score += status=="single" ? eduSingle[education] : eduSpouse[education]
+
+
+// LANGUAGE (simplified per ability x4)
+
+const langSingle={7:68,8:92,9:124,10:136}
+const langSpouse={7:64,8:88,9:116,10:128}
+
+score += status=="single" ? langSingle[language] : langSpouse[language]
+
+
+// CANADIAN EXPERIENCE
+
+const expSingle={0:0,1:40,2:53,3:64,4:72,5:80}
+const expSpouse={0:0,1:35,2:46,3:56,4:63,5:70}
+
+score += status=="single" ? expSingle[experience] : expSpouse[experience]
+
+document.getElementById("result").innerHTML="Estimated CRS Score: "+score
+
+}
+
+</script>
+
+</body>
+</html>
